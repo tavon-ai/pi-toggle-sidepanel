@@ -4,5 +4,5 @@
 	"version": "0.1.0",
 	"title": "Toggle side panel",
 	"description": "Hide and restore the other panes in a desktop Coding session without closing their tabs.",
-	"requires": ["pi.chrome", "pi.coding", "pi.layout", "pi.transcript"]
+	"requires": ["pi.chrome", "pi.coding", "pi.files", "pi.layout", "pi.transcript"]
 }

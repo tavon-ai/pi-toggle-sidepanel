@@ -9,6 +9,7 @@ import {
 } from "@earendil-works/pi-roam/v1/web";
 import { TitleBarItem, TitleBarView, type TitleBarViewProps } from "@earendil-works/pi-roam/v1/web/chrome";
 import { type SessionTabs, useSessionTabs } from "@earendil-works/pi-roam/v1/web/coding";
+import { FilesPane } from "@earendil-works/pi-roam/v1/web/files";
 import { commandsAt, useHostedView } from "@earendil-works/pi-roam/v1/web/kit";
 import { composerPart } from "@earendil-works/pi-roam/v1/web/transcript";
 import { useEffect, useLayoutEffect, useState } from "react";
@@ -52,7 +53,8 @@ function SidePanelControl() {
 function DesktopToggle({ chat, tabs }: { readonly chat: SessionTabs["shown"]; readonly tabs: SessionTabs }) {
 	const { t } = useMessages(messages);
 	const hosted = useHostedView();
-	const { area, shown, show } = tabs;
+	const { area, shown, show, open, views } = tabs;
+	const otherTab = views.find(({ pane }) => pane !== chat);
 	const [layout, setLayout] = useState<"single" | "split" | "zoomed">("single");
 	const [waitingForChat, setWaitingForChat] = useState(false);
 
@@ -82,15 +84,25 @@ function DesktopToggle({ chat, tabs }: { readonly chat: SessionTabs["shown"]; re
 	}, [area, chat, layout, shown, waitingForChat]);
 
 	const run = () => {
-		if (shown === chat) zoom(area.current);
-		else {
+		if (otherTab === undefined) {
+			open({ kind: "part", part: FilesPane.part });
+		} else if (layout === "single") {
+			show(shown === chat ? otherTab.pane : chat);
+		} else if (shown === chat) {
+			zoom(area.current);
+		} else {
 			setWaitingForChat(true);
 			show(chat);
 		}
 	};
-	if (layout === "single") return null;
 
-	const label = t(layout === "zoomed" && shown === chat ? "show" : "hide");
+	const label = t(
+		otherTab === undefined
+			? "openFiles"
+			: (layout === "single" || layout === "zoomed") && shown === chat
+				? "show"
+				: "hide",
+	);
 	const button = (
 		<IconButton aria-label={label} disabled={waitingForChat} onClick={run} title={label}>
 			<DockToRightIcon />
