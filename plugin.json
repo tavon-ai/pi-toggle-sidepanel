@@ -1,0 +1,8 @@
+{
+	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+	"name": "tavon.sidepanel",
+	"version": "0.1.0",
+	"title": "Toggle side panel",
+	"description": "Hide and restore the other panes in a desktop Coding session without closing their tabs.",
+	"requires": ["pi.coding", "pi.layout", "pi.transcript"]
+}
