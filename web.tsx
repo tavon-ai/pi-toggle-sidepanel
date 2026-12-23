@@ -1,7 +1,13 @@
 import { IconButton } from "@earendil-works/elanor-react";
 import { defineFacet } from "@earendil-works/pi-roam/v1";
-import { DockToRightIcon, useMessages, useNarrowViewport } from "@earendil-works/pi-roam/v1/web";
-import { TitleBarItem } from "@earendil-works/pi-roam/v1/web/chrome";
+import {
+	Components,
+	componentOf,
+	DockToRightIcon,
+	useMessages,
+	useNarrowViewport,
+} from "@earendil-works/pi-roam/v1/web";
+import { TitleBarItem, TitleBarView, type TitleBarViewProps } from "@earendil-works/pi-roam/v1/web/chrome";
 import { type SessionTabs, useSessionTabs } from "@earendil-works/pi-roam/v1/web/coding";
 import { commandsAt, useHostedView } from "@earendil-works/pi-roam/v1/web/kit";
 import { composerPart } from "@earendil-works/pi-roam/v1/web/transcript";
@@ -14,7 +20,27 @@ const zoomId = "pi.layout.zoom";
 
 export default defineFacet((_host, self) => {
 	composerPart(self, { slot: "controls", part: toggleId, component: SidePanelControl });
+	self.contribute(Components, [componentOf(TitleBarView, SidePanelTitleBar, { replaces: true })]);
 });
+
+function SidePanelTitleBar(props: TitleBarViewProps) {
+	const { BuiltIn, form, items, account } = props;
+	const toggle = form === "desktop" ? items.find(({ id }) => id === toggleId) : undefined;
+	if (toggle === undefined) return <BuiltIn {...props} />;
+	// Move just this control into the separate desktop bar's end slot, keeping the rest of Roam's chrome intact.
+	return (
+		<BuiltIn
+			{...props}
+			items={items.filter((item) => item !== toggle)}
+			account={
+				<>
+					{toggle.node}
+					{account}
+				</>
+			}
+		/>
+	);
+}
 
 function SidePanelControl() {
 	const tabs = useSessionTabs();
