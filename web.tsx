@@ -17,6 +17,7 @@ import { messages } from "./messages.ts";
 import { toggleSidepanelPlugin } from "./plugin.ts";
 
 const toggleId = toggleSidepanelPlugin.id("toggle");
+const environmentPart = "tavonai.environment.pane";
 const zoomId = "pi.layout.zoom";
 
 export default defineFacet((_host, self) => {
@@ -53,8 +54,9 @@ function SidePanelControl() {
 function DesktopToggle({ chat, tabs }: { readonly chat: SessionTabs["shown"]; readonly tabs: SessionTabs }) {
 	const { t } = useMessages(messages);
 	const hosted = useHostedView();
-	const { area, shown, show, open, views } = tabs;
+	const { area, entries, shown, show, open, views } = tabs;
 	const otherTab = views.find(({ pane }) => pane !== chat);
+	const environmentAvailable = entries.some(({ part }) => part === environmentPart);
 	const [layout, setLayout] = useState<"single" | "split" | "zoomed">("single");
 	const [waitingForChat, setWaitingForChat] = useState(false);
 
@@ -85,7 +87,7 @@ function DesktopToggle({ chat, tabs }: { readonly chat: SessionTabs["shown"]; re
 
 	const run = () => {
 		if (otherTab === undefined) {
-			open({ kind: "part", part: FilesPane.part });
+			open({ kind: "part", part: environmentAvailable ? environmentPart : FilesPane.part });
 		} else if (layout === "single") {
 			show(shown === chat ? otherTab.pane : chat);
 		} else if (shown === chat) {
@@ -98,7 +100,9 @@ function DesktopToggle({ chat, tabs }: { readonly chat: SessionTabs["shown"]; re
 
 	const label = t(
 		otherTab === undefined
-			? "openFiles"
+			? environmentAvailable
+				? "openEnvironment"
+				: "openFiles"
 			: (layout === "single" || layout === "zoomed") && shown === chat
 				? "show"
 				: "hide",
